@@ -435,7 +435,7 @@
     let line;
     do {
       line = [pickWeightedTileId(), pickWeightedTileId(), pickWeightedTileId()];
-    } while (isWinningLine(line) || line.every((id) => id === "hua"));
+    } while (isWinningLine(line) || line.every((id) => id === "hua") || line.every((id) => id === "yiniao"));
     return line;
   }
 
