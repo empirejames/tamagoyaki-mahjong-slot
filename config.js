@@ -6,8 +6,8 @@ window.TAMAGO_CONFIG = {
   // 每個 Threads ID 可遊玩的次數（預設 1 次，玩完即無法再玩）
   SPINS_PER_ID: 1,
 
-  // 中獎機率（1 / 10 = 0.1，約 10%）
-  WIN_PROBABILITY: 1 / 10,
+  // 中獎機率（1 / 5 = 0.2，約 20%）
+  WIN_PROBABILITY: 1 / 5,
 
   // 各三連對應獎項名稱（三個紅中 / 三個白板 / 三個發財）
   PRIZES: {
