@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>玉子燒麻將拉霸機 | Threads 限定挑戰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Background Stainless Steel Rack Texture (Homage to the Tamagoyaki Photo) -->
+  <div class="bg-rack" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Confetti / Coin Celebration Layer -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <!-- Top Floating Utility Bar -->
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span>玉子燒麻將拉霸機</span>
+        <span class="ver-tag">Threads</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-paytable" class="icon-btn" type="button" title="規則說明">
+          <span class="btn-ico">📜</span>
+          <span>規則表</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="音效開關" aria-pressed="true">
+          <span class="btn-ico" id="sound-icon">🔊</span>
+          <span id="sound-label">音效開</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slot Machine Cabinet + Right-Side Mechanical Lever -->
+    <section class="machine-assembly" aria-label="玉子燒麻將拉霸機台">
+      <div class="cabinet" id="cabinet">
+        <!-- Chasing Marquee Top Crown -->
+        <div class="marquee-crown">
+          <div class="bulb-row" id="bulbs-top" aria-hidden="true"></div>
+          <div class="marquee-plate">
+            <div class="marquee-sub">職人烙印・Threads 限定挑戰</div>
+            <h1 class="marquee-title">玉子燒麻將拉霸</h1>
+          </div>
+          <div class="bulb-row" id="bulbs-bottom" aria-hidden="true"></div>
+        </div>
+
+        <!-- Quick Rule Strip -->
+        <div class="quick-pay-bar" aria-label="中獎組合說明">
+          <div class="qp-item qp-jackpot">
+            <span class="qp-sym">發 發 發</span>
+            <span class="qp-mult">中獎！</span>
+          </div>
+          <div class="qp-item qp-jackpot">
+            <span class="qp-sym">中 中 中</span>
+            <span class="qp-mult">中獎！</span>
+          </div>
+          <div class="qp-item qp-jackpot">
+            <span class="qp-sym">白板 × 3</span>
+            <span class="qp-mult">中獎！</span>
+          </div>
+          <div class="qp-item qp-info">
+            <span class="qp-sym">其他組合</span>
+            <span class="qp-mult">未中獎</span>
+          </div>
+        </div>
+
+        <!-- Status / Announcement LED Banner -->
+        <div class="led-banner" id="led-banner" role="status" aria-live="polite">
+          <span id="status-text">請先輸入 Threads ID 即可開始拉霸！</span>
+        </div>
+
+        <!-- Reel Bezel (Stainless Steel Grill Interior) -->
+        <div class="reel-bezel" id="reel-bezel">
+          <!-- Center Payline Markers -->
+          <div class="payline-arrow left" aria-hidden="true">▶</div>
+          <div class="payline-arrow right" aria-hidden="true">◀</div>
+          <div class="payline-beam" id="payline-beam" aria-hidden="true"></div>
+
+          <!-- Three Reels -->
+          <div class="reels-viewport">
+            <!-- Stainless Steel Wire Rack Overlay behind tiles -->
+            <div class="inner-grill-bars" aria-hidden="true"></div>
+
+            <div class="reel-column" id="reel-col-0">
+              <div class="reel-strip" id="reel-strip-0"></div>
+              <div class="reel-spotlight" id="reel-spot-0"></div>
+            </div>
+
+            <div class="reel-divider" aria-hidden="true"></div>
+
+            <div class="reel-column" id="reel-col-1">
+              <div class="reel-strip" id="reel-strip-1"></div>
+              <div class="reel-spotlight" id="reel-spot-1"></div>
+            </div>
+
+            <div class="reel-divider" aria-hidden="true"></div>
+
+            <div class="reel-column" id="reel-col-2">
+              <div class="reel-strip" id="reel-strip-2"></div>
+              <div class="reel-spotlight" id="reel-spot-2"></div>
+            </div>
+
+            <!-- Glass Curvature Shadow Overlay -->
+            <div class="reel-glass-shadow" aria-hidden="true"></div>
+          </div>
+
+          <!-- Big Win Overlay Toast inside Reel Window -->
+          <div class="win-overlay hidden" id="win-overlay" aria-hidden="true">
+            <div class="win-badge" id="win-badge">恭喜中獎！</div>
+            <div class="win-amount" id="win-amount">發・發・發</div>
+          </div>
+        </div>
+
+        <!-- Player Info Meters (Event Mode) -->
+        <div class="meters-row event-meters">
+          <div class="meter-box meter-id">
+            <span class="meter-label">挑戰者 THREADS ID</span>
+            <span class="meter-value meter-handle" id="player-id-display">尚未輸入</span>
+          </div>
+          <div class="meter-box meter-chances">
+            <span class="meter-label">剩餘次數</span>
+            <span class="meter-value" id="chances-display">0</span>
+          </div>
+          <div class="meter-box meter-result">
+            <span class="meter-label">本局狀態</span>
+            <span class="meter-value meter-status-val" id="result-state-display">待開始</span>
+          </div>
+        </div>
+
+        <!-- Arcade Control Deck -->
+        <div class="control-deck event-deck">
+          <button id="btn-switch-id" class="deck-btn sub-btn" type="button" title="輸入或切換 Threads ID">
+            輸入 ID
+          </button>
+
+          <button id="btn-spin" class="spin-btn" type="button" disabled>
+            <span class="spin-main">開 轉</span>
+            <span class="spin-hint">SPACE / 拉桿</span>
+          </button>
+
+          <button id="btn-view-result" class="deck-btn sub-btn hidden" type="button" title="查看本次結果憑證">
+            看結果
+          </button>
+          <div id="deck-spacer" class="deck-spacer" aria-hidden="true"></div>
+        </div>
+
+        <!-- Bottom Coin Tray Accent -->
+        <div class="coin-tray" aria-hidden="true">
+          <div class="tray-slot"></div>
+        </div>
+      </div>
+
+      <!-- Tactile Pullable Mechanical Lever -->
+      <div class="lever-housing disabled-lever" id="lever-housing" title="點擊或往下拖曳拉桿開轉">
+        <div class="lever-mount">
+          <div class="lever-slot"></div>
+        </div>
+        <div class="lever-arm-pivot" id="lever-pivot">
+          <div class="lever-rod"></div>
+          <button class="lever-knob" id="lever-knob" type="button" aria-label="拉下拉桿開始轉動">
+            <span class="knob-shine"></span>
+          </button>
+        </div>
+        <div class="lever-caption">拉桿</div>
+      </div>
+    </section>
+
+    <!-- Footer Hint -->
+    <footer class="footer-note">
+      每個 Threads ID 限玩一次｜僅「發發發」「中中中」「白板×3」中獎｜<span id="sync-mode-badge">本機防重複模式</span>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       Threads ID Gate Modal (Required before playing)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="id-gate-modal" role="dialog" aria-modal="true" aria-labelledby="id-gate-title">
+    <div class="modal-card id-gate-card">
+      <div class="modal-header">
+        <h2 id="id-gate-title">🍢 輸入 Threads ID 開始挑戰</h2>
+      </div>
+      <div class="modal-body">
+        <p class="gate-desc">
+          歡迎來到<strong>玉子燒麻將拉霸機</strong>！請先輸入您的 Threads 帳號 ID，每個 ID <strong>限玩一次</strong>，重複 ID 無法再次遊玩。
+        </p>
+
+        <form id="id-gate-form" class="gate-form" novalidate>
+          <label class="gate-label" for="threads-id-input">您的 Threads ID</label>
+          <div class="id-input-wrap">
+            <span class="at-prefix" aria-hidden="true">@</span>
+            <input
+              id="threads-id-input"
+              class="id-input"
+              type="text"
+              inputmode="text"
+              autocomplete="username"
+              spellcheck="false"
+              maxlength="32"
+              placeholder="例如：tamago_lover"
+              required
+            />
+          </div>
+          <p class="gate-hint">不須輸入 @，僅限英數字、底線 (_) 與點 (.)，大小寫視為相同帳號。</p>
+
+          <div class="gate-alert hidden" id="id-gate-error" role="alert"></div>
+
+          <button id="btn-verify-id" class="gate-submit-btn" type="submit">
+            驗證並進入遊戲
+          </button>
+        </form>
+
+        <div class="gate-rules-mini">
+          <span>🎯 中獎條件：<strong>發發發</strong>、<strong>中中中</strong>、<strong>白板×3</strong></span>
+          <span>🍡 其餘組合（含一鳥、花牌、混搭）皆為未中獎</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Result Certificate Modal (Screenshot-Ready for Threads Replies)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-modal-title">
+    <div class="modal-card result-card" id="result-card">
+      <div class="modal-header">
+        <h2 id="result-modal-title">本局抽獎結果</h2>
+        <button class="modal-close" id="btn-close-result" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body result-body">
+        <div class="result-banner" id="result-banner">銘謝惠顧・未中獎</div>
+
+        <div class="result-tiles-row" id="result-tiles-row">
+          <!-- Populated with the 3 final tamagoyaki tiles -->
+        </div>
+
+        <div class="result-meta-box">
+          <div class="meta-row">
+            <span>Threads ID</span>
+            <strong id="res-threads-id">@---</strong>
+          </div>
+          <div class="meta-row">
+            <span>開獎牌型</span>
+            <strong id="res-tiles-text">---</strong>
+          </div>
+          <div class="meta-row">
+            <span>遊玩時間</span>
+            <strong id="res-time">---</strong>
+          </div>
+          <div class="meta-row hidden" id="res-code-row">
+            <span>中獎核對碼</span>
+            <strong class="verify-code" id="res-verify-code">---</strong>
+          </div>
+        </div>
+
+        <p class="result-note" id="result-note">
+          此 Threads ID 已使用完畢，無法重複遊玩。歡迎截圖或複製結果到 Threads 貼文下方留言！
+        </p>
+
+        <div class="result-actions">
+          <button id="btn-copy-result" class="gate-submit-btn" type="button">
+            📋 複製結果去 Threads 留言
+          </button>
+          <button id="btn-result-close-alt" class="deck-btn sub-btn" type="button">
+            查看機台畫面
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Paytable & Rules Modal
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="paytable-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">玉子燒麻將・中獎規則表</h2>
+        <button class="modal-close" id="btn-close-modal" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tile-gallery" id="tile-gallery">
+          <!-- Populated dynamically with all 5 crisp SVG tamagoyaki tiles -->
+        </div>
+
+        <div class="rules-list">
+          <h3>中獎組合（僅限中間紅線三張相同）</h3>
+          <table>
+            <tbody>
+              <tr class="row-gold">
+                <td><strong>發 + 發 + 發</strong></td>
+                <td class="num">🎉 中獎！</td>
+              </tr>
+              <tr class="row-gold">
+                <td><strong>中 + 中 + 中</strong></td>
+                <td class="num">🎉 中獎！</td>
+              </tr>
+              <tr class="row-gold">
+                <td><strong>白板 + 白板 + 白板</strong></td>
+                <td class="num">🎉 中獎！</td>
+              </tr>
+              <tr>
+                <td><strong>其他所有組合</strong>（含一鳥、花牌、兩張相同或混搭）</td>
+                <td class="num" style="color: #b89e82;">未中獎</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="rule-tip">
+            🎯 <strong>規則說明</strong>：每個 Threads ID 限玩一次，重複輸入同一 ID 將無法再次遊玩。僅中間紅線出現三張相同之「發」、「中」或「白板」時中獎，其餘組合皆不中獎。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./tiles.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
