@@ -20,7 +20,7 @@ window.TAMAGO_CONFIG = {
   // 留空 "" 時：使用瀏覽器 localStorage 防重複（可直接放上 GitHub Pages 立即使用）
   // 填入網址時：會連線至您的 Google 試算表做「跨裝置全球防重複 ID」並自動紀錄中獎者！
   // 設定方式請參考專案內的 README.md 與 google-apps-script/Code.gs
-  CLOUD_API_URL: "",
+  CLOUD_API_URL: "https://script.google.com/macros/s/AKfycbz0kur5hPvRIxtI6KWqofJapQXJb288IK9uG_-kzfnOjgJi1z9fNo68xwrGy0eZOMSm/exec",
 
   // 是否也限制同一台裝置/瀏覽器只能玩一次（false = 僅鎖重複 Threads ID；true = 同裝置換 ID 也不能玩）
   LOCK_PER_DEVICE: false,

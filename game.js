@@ -833,9 +833,12 @@
       if (!check.allowed) {
         sfx.playError();
         let detail = check.reason;
-        if (check.prevRecord && check.prevRecord.lastResult && check.prevRecord.lastResult.tilesText) {
+        if (check.prevRecord && check.prevRecord.lastResult) {
           const prev = check.prevRecord.lastResult;
-          detail += `（先前紀錄：${prev.tilesText}・${prev.isWin ? "已中獎" : "未中獎"}）`;
+          const prevTiles = prev.tilesText || prev.resultTiles;
+          if (prevTiles) {
+            detail += `（先前紀錄：${prevTiles}・${prev.isWin ? "已中獎" : "未中獎"}）`;
+          }
         }
         showGateError(detail);
         return;
