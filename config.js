@@ -6,8 +6,15 @@ window.TAMAGO_CONFIG = {
   // 每個 Threads ID 可遊玩的次數（預設 1 次，玩完即無法再玩）
   SPINS_PER_ID: 1,
 
-  // 中獎機率（1 / 1000 = 0.001，即 0.1%）
-  WIN_PROBABILITY: 1 / 1000,
+  // 中獎機率（1 / 10 = 0.1，約 10%）
+  WIN_PROBABILITY: 1 / 10,
+
+  // 各三連對應獎項名稱（三個紅中 / 三個白板 / 三個發財）
+  PRIZES: {
+    zhong: "湯品一碗",
+    baiban: "半熟蛋一顆",
+    fa: "油豆腐一個"
+  },
 
   // 雲端防重複 API（Google Apps Script 網頁應用程式網址）
   // 留空 "" 時：使用瀏覽器 localStorage 防重複（可直接放上 GitHub Pages 立即使用）

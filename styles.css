@@ -561,24 +561,33 @@ html, body {
 }
 
 .win-badge {
-  padding: 5px 20px;
+  padding: 6px 20px;
   border-radius: 999px;
   background: linear-gradient(180deg, #d9261c, #8c110b);
   border: 2px solid #ffe066;
   font-family: "Noto Serif TC", serif;
-  font-size: 1.5rem;
+  font-size: clamp(1.05rem, 3.2vw, 1.32rem);
   font-weight: 900;
   color: #fff8cf;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 210, 60, 0.65);
+  text-align: center;
 }
 
 .win-amount {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 2rem;
-  font-weight: 800;
+  margin-top: 4px;
+  padding: 6px 22px;
+  border-radius: 14px;
+  background: rgba(34, 12, 4, 0.88);
+  border: 2px solid #ffd54f;
+  font-family: "Noto Serif TC", serif;
+  font-size: clamp(1.5rem, 4.8vw, 2.05rem);
+  font-weight: 900;
   color: #ffe86b;
+  letter-spacing: 0.08em;
   text-shadow: 0 3px 0 #662300, 0 0 18px rgba(255, 215, 64, 0.9);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+  text-align: center;
 }
 
 @keyframes popIn {
@@ -1276,6 +1285,11 @@ kbd {
 .verify-code {
   color: #7dff9e !important;
   letter-spacing: 0.08em;
+}
+
+.prize-highlight {
+  color: #ffe26a !important;
+  font-size: 1rem;
 }
 
 .result-note {

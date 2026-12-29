@@ -13,12 +13,21 @@
   const CONFIG = Object.assign(
     {
       SPINS_PER_ID: 1,
-      WIN_PROBABILITY: 1 / 1000,
+      WIN_PROBABILITY: 1 / 10,
+      PRIZES: {
+        zhong: "湯品一碗",
+        baiban: "半熟蛋一顆",
+        fa: "油豆腐一個"
+      },
       CLOUD_API_URL: "",
       LOCK_PER_DEVICE: false,
       STORAGE_KEY: "tamago_mahjong_threads_v1"
     },
     window.TAMAGO_CONFIG || {}
+  );
+  CONFIG.PRIZES = Object.assign(
+    { zhong: "湯品一碗", baiban: "半熟蛋一顆", fa: "油豆腐一個" },
+    CONFIG.PRIZES || {}
   );
 
   /* ------------------------------------------------------------------------
@@ -374,10 +383,13 @@
 
       if (this.hasCloud()) {
         try {
+          const tilesLabel = resultRecord.isWin && resultRecord.prizeName
+            ? `${resultRecord.tilesText}（${resultRecord.prizeName}）`
+            : resultRecord.tilesText;
           await this.callCloud({
             action: "record",
             id,
-            tiles: resultRecord.tilesText,
+            tiles: tilesLabel,
             win: resultRecord.isWin ? "1" : "0",
             code: resultRecord.verifyCode || ""
           });
@@ -445,14 +457,19 @@
     const tilesText = line.map((id) => TILE_MAP[id].name).join("・");
     if (isWinningLine(line)) {
       const targetId = line[0];
-      const labelMap = {
-        fa: "🎉 恭喜中獎！發・發・發",
-        zhong: "🎉 恭喜中獎！中・中・中",
-        baiban: "🎉 恭喜中獎！白板・白板・白板"
+      const prizeName = CONFIG.PRIZES[targetId] || "神秘好禮";
+      const comboMeta = {
+        zhong: { label: "三個紅中", icon: "🍲" },
+        baiban: { label: "三個白板", icon: "🥚" },
+        fa: { label: "三個發財", icon: "🍢" }
       };
+      const meta = comboMeta[targetId] || { label: tilesText, icon: "🎁" };
       return {
         isWin: true,
-        title: labelMap[targetId] || `🎉 恭喜中獎！${tilesText}`,
+        comboLabel: meta.label,
+        prizeIcon: meta.icon,
+        prizeName,
+        title: `🎉 ${meta.label}中獎！獲得【${prizeName}】`,
         tilesText,
         winIndices: [0, 1, 2],
         verifyCode: generateVerifyCode()
@@ -461,6 +478,9 @@
 
     return {
       isWin: false,
+      comboLabel: "",
+      prizeIcon: "",
+      prizeName: "",
       title: "銘謝惠顧・未中獎",
       tilesText,
       winIndices: [],
@@ -533,6 +553,8 @@
     resultTilesRow: document.getElementById("result-tiles-row"),
     resThreadsId: document.getElementById("res-threads-id"),
     resTilesText: document.getElementById("res-tiles-text"),
+    resPrizeRow: document.getElementById("res-prize-row"),
+    resPrizeText: document.getElementById("res-prize-text"),
     resTime: document.getElementById("res-time"),
     resCodeRow: document.getElementById("res-code-row"),
     resVerifyCode: document.getElementById("res-verify-code"),
@@ -847,7 +869,7 @@
     dom.resultCard.classList.toggle("is-win", record.isWin);
     dom.resultBanner.classList.toggle("win-banner", record.isWin);
     dom.resultBanner.textContent = record.isWin
-      ? `🎉 恭喜中獎！${record.tilesText}`
+      ? `🎉 恭喜中獎！${record.prizeIcon || "🎁"} ${record.prizeName}`
       : "銘謝惠顧・未中獎";
 
     dom.resultTilesRow.innerHTML = "";
@@ -862,12 +884,15 @@
     dom.resTilesText.textContent = record.tilesText;
     dom.resTime.textContent = record.timestamp;
 
-    if (record.isWin && record.verifyCode) {
+    if (record.isWin) {
+      dom.resPrizeRow.classList.remove("hidden");
+      dom.resPrizeText.textContent = `${record.prizeIcon || "🎁"} ${record.prizeName}`;
       dom.resCodeRow.classList.remove("hidden");
-      dom.resVerifyCode.textContent = record.verifyCode;
+      dom.resVerifyCode.textContent = record.verifyCode || "";
       dom.resultNote.textContent =
-        "太神啦！恭喜您轉中大獎！請立刻截圖本畫面（含核對碼）並回到 Threads 貼文留言兌獎！";
+        `恭喜您轉中【${record.comboLabel}】獲得「${record.prizeName}」！請截圖本畫面（含核對碼）並回到 Threads 貼文留言兌獎！`;
     } else {
+      dom.resPrizeRow.classList.add("hidden");
       dom.resCodeRow.classList.add("hidden");
       dom.resultNote.textContent =
         `@${record.id} 已完成本次挑戰，同一 Threads ID 無法再次遊玩。歡迎複製戰績回到 Threads 分享！`;
@@ -879,7 +904,7 @@
 
   function buildShareText(record) {
     if (record.isWin) {
-      return `🍢 玉子燒麻將拉霸機【中獎啦！！】\nThreads ID：@${record.id}\n開獎結果：${record.tilesText}\n中獎核對碼：${record.verifyCode}\n時間：${record.timestamp}`;
+      return `🍢 玉子燒麻將拉霸機【中獎啦！！】\nThreads ID：@${record.id}\n開獎結果：${record.tilesText}（${record.comboLabel}）\n獲得獎項：${record.prizeIcon || "🎁"} ${record.prizeName}\n中獎核對碼：${record.verifyCode}\n時間：${record.timestamp}`;
     }
     return `🍢 玉子燒麻將拉霸機挑戰！\nThreads ID：@${record.id}\n我轉出了【${record.tilesText}】…可惜差一點就中獎了！`;
   }
@@ -992,6 +1017,9 @@
       tiles: [...targetCenters],
       tilesText: evalRes.tilesText,
       isWin: evalRes.isWin,
+      comboLabel: evalRes.comboLabel,
+      prizeIcon: evalRes.prizeIcon,
+      prizeName: evalRes.prizeName,
       verifyCode: evalRes.verifyCode,
       timestamp: formatTimestamp(new Date())
     };
@@ -1014,8 +1042,8 @@
       dom.cabinet.classList.add("win-shake");
       fx.burst(120);
 
-      dom.winBadge.textContent = "🎉 恭喜中獎！";
-      dom.winAmount.textContent = evalRes.tilesText;
+      dom.winBadge.textContent = `🎉 ${evalRes.comboLabel}・恭喜中獎！`;
+      dom.winAmount.textContent = `${evalRes.prizeIcon} ${evalRes.prizeName}`;
       dom.winOverlay.classList.remove("hidden");
     } else {
       bulbMode = "idle";
@@ -1025,11 +1053,11 @@
     state.isSpinning = false;
     updateUI();
 
-    // Pause briefly so player clearly sees the landed tamagoyaki tiles, then present result card
+    // Pause briefly so player clearly sees the landed tiles & prize toast, then present result card
     setTimeout(() => {
       dom.winOverlay.classList.add("hidden");
       openResultModal(record);
-    }, evalRes.isWin ? 1700 : 950);
+    }, evalRes.isWin ? 2200 : 950);
   }
 
   /* ---- Interactive Pull Lever (Click OR Vertical Drag) ---- */

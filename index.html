@@ -53,16 +53,16 @@
         <!-- Quick Rule Strip -->
         <div class="quick-pay-bar" aria-label="中獎組合說明">
           <div class="qp-item qp-jackpot">
-            <span class="qp-sym">發 發 發</span>
-            <span class="qp-mult">中獎！</span>
-          </div>
-          <div class="qp-item qp-jackpot">
             <span class="qp-sym">中 中 中</span>
-            <span class="qp-mult">中獎！</span>
+            <span class="qp-mult">湯品一碗</span>
           </div>
           <div class="qp-item qp-jackpot">
             <span class="qp-sym">白板 × 3</span>
-            <span class="qp-mult">中獎！</span>
+            <span class="qp-mult">半熟蛋一顆</span>
+          </div>
+          <div class="qp-item qp-jackpot">
+            <span class="qp-sym">發 發 發</span>
+            <span class="qp-mult">油豆腐一個</span>
           </div>
           <div class="qp-item qp-info">
             <span class="qp-sym">其他組合</span>
@@ -216,7 +216,7 @@
         </form>
 
         <div class="gate-rules-mini">
-          <span>🎯 中獎條件：<strong>發發發</strong>、<strong>中中中</strong>、<strong>白板×3</strong></span>
+          <span>🍲 三個紅中：<strong>湯品一碗</strong>｜🥚 三個白板：<strong>半熟蛋一顆</strong>｜🍢 三個發財：<strong>油豆腐一個</strong></span>
           <span>🍡 其餘組合（含一鳥、花牌、混搭）皆為未中獎</span>
         </div>
       </div>
@@ -247,6 +247,10 @@
           <div class="meta-row">
             <span>開獎牌型</span>
             <strong id="res-tiles-text">---</strong>
+          </div>
+          <div class="meta-row hidden" id="res-prize-row">
+            <span>獲得獎項</span>
+            <strong class="prize-highlight" id="res-prize-text">---</strong>
           </div>
           <div class="meta-row">
             <span>遊玩時間</span>
@@ -293,16 +297,16 @@
           <table>
             <tbody>
               <tr class="row-gold">
-                <td><strong>發 + 發 + 發</strong></td>
-                <td class="num">🎉 中獎！</td>
+                <td><strong>中 + 中 + 中</strong>（三個紅中）</td>
+                <td class="num">🍲 湯品一碗</td>
               </tr>
               <tr class="row-gold">
-                <td><strong>中 + 中 + 中</strong></td>
-                <td class="num">🎉 中獎！</td>
+                <td><strong>白板 + 白板 + 白板</strong>（三個白板）</td>
+                <td class="num">🥚 半熟蛋一顆</td>
               </tr>
               <tr class="row-gold">
-                <td><strong>白板 + 白板 + 白板</strong></td>
-                <td class="num">🎉 中獎！</td>
+                <td><strong>發 + 發 + 發</strong>（三個發財）</td>
+                <td class="num">🍢 油豆腐一個</td>
               </tr>
               <tr>
                 <td><strong>其他所有組合</strong>（含一鳥、花牌、兩張相同或混搭）</td>

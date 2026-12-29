@@ -10,10 +10,9 @@
     {
       id: "fa",
       name: "發",
-      fullName: "青發玉子燒",
-      tag: "三連中獎",
+      fullName: "發財玉子燒",
+      tag: "油豆腐一個",
       weight: 20,
-      tripleMult: 1000,
       isWinningTile: true,
       tilt: -2.2,
       eggSpecks: [
@@ -27,9 +26,8 @@
       id: "zhong",
       name: "中",
       fullName: "紅中玉子燒",
-      tag: "三連中獎",
+      tag: "湯品一碗",
       weight: 20,
-      tripleMult: 1000,
       isWinningTile: true,
       tilt: 1.8,
       eggSpecks: [
@@ -43,9 +41,8 @@
       id: "baiban",
       name: "白板",
       fullName: "白板玉子燒",
-      tag: "三連中獎",
+      tag: "半熟蛋一顆",
       weight: 20,
-      tripleMult: 1000,
       isWinningTile: true,
       tilt: -1.1,
       eggSpecks: [
