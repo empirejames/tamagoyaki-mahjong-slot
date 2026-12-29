@@ -558,6 +558,8 @@
     resTime: document.getElementById("res-time"),
     resCodeRow: document.getElementById("res-code-row"),
     resVerifyCode: document.getElementById("res-verify-code"),
+    winScreenshotGuide: document.getElementById("win-screenshot-guide"),
+    winScreenshotDesc: document.getElementById("win-screenshot-desc"),
     resultNote: document.getElementById("result-note"),
     btnCopyResult: document.getElementById("btn-copy-result"),
     btnCloseResult: document.getElementById("btn-close-result"),
@@ -892,16 +894,22 @@
       dom.resPrizeText.textContent = `${record.prizeIcon || "🎁"} ${record.prizeName}`;
       dom.resCodeRow.classList.remove("hidden");
       dom.resVerifyCode.textContent = record.verifyCode || "";
-      dom.resultNote.textContent =
-        `恭喜您轉中【${record.comboLabel}】獲得「${record.prizeName}」！請截圖本畫面（含核對碼）並回到 Threads 貼文留言兌獎！`;
+      dom.winScreenshotDesc.textContent =
+        `恭喜轉中【${record.comboLabel}】獲得「${record.prizeName}」！請將本畫面完整截圖，貼上並發布至 Threads 貼文即可兌獎！`;
+      dom.winScreenshotGuide.classList.remove("hidden");
+      dom.resultNote.classList.add("hidden");
+      dom.btnCopyResult.classList.add("hidden");
     } else {
       dom.resPrizeRow.classList.add("hidden");
       dom.resCodeRow.classList.add("hidden");
+      dom.winScreenshotGuide.classList.add("hidden");
+      dom.resultNote.classList.remove("hidden");
       dom.resultNote.textContent =
         `@${record.id} 已完成本次挑戰，同一 Threads ID 無法再次遊玩。歡迎複製戰績回到 Threads 分享！`;
+      dom.btnCopyResult.classList.remove("hidden");
+      dom.btnCopyResult.textContent = "📋 複製結果去 Threads 留言";
     }
 
-    dom.btnCopyResult.textContent = "📋 複製結果去 Threads 留言";
     dom.resultModal.classList.remove("hidden");
   }
 
