@@ -4,7 +4,7 @@
 
 window.TAMAGO_CONFIG = {
   // 每個 Threads ID 可遊玩的次數（預設 1 次，玩完即無法再玩）
-  SPINS_PER_ID: 1,
+  SPINS_PER_ID: 5,
 
   // 中獎機率（1 / 5 = 0.2，約 20%）
   WIN_PROBABILITY: 1 / 5,
